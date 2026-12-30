@@ -50,16 +50,39 @@ export function nameFactors(factors) {
   if (!factors || factors.length === 0) return '';
   if (factors.length === 1) return staticName(factors[0]);
 
-  const firstFactor = factors[0];
-  if (factors.every(f => f === firstFactor)) {
-    const exp = factors.length;
-    const powerSuffix = powerSuffixes[exp - 1] || `[^${exp}]`;
-    return combineAffix(firstFactor, powerSuffix);
-  }
-
   const counts = {};
   for (const f of factors) {
     counts[f] = (counts[f] || 0) + 1;
+  }
+
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (const baseStr of Object.keys(counts)) {
+      const base = Number(baseStr);
+      const count = counts[base];
+      const sqVal = base * base;
+      if (count >= 2 && sqVal <= 35) {
+        const numSq = Math.floor(count / 2);
+        const rem = count % 2;
+        if (rem === 0) {
+          delete counts[base];
+        } else {
+          counts[base] = rem;
+        }
+        counts[sqVal] = (counts[sqVal] || 0) + numSq;
+        merged = true;
+      }
+    }
+  }
+
+  const uniqueBases = Object.keys(counts).map(Number);
+  if (uniqueBases.length === 1) {
+    const onlyBase = uniqueBases[0];
+    const exp = counts[onlyBase];
+    if (exp === 1) return staticName(onlyBase);
+    const powerSuffix = powerSuffixes[exp - 1] || `[^${exp}]`;
+    return combineAffix(onlyBase, powerSuffix);
   }
 
   const processed = [];
@@ -69,12 +92,7 @@ export function nameFactors(factors) {
       const numSq = Math.floor(count / 2);
       const rem = count % 2;
       for (let s = 0; s < numSq; s++) {
-        const sqVal = base * base;
-        if (sqVal <= 35) {
-          processed.push({ value: sqVal, squareRoot: null });
-        } else {
-          processed.push({ value: sqVal, squareRoot: base });
-        }
+        processed.push({ value: base * base, squareRoot: base });
       }
       if (rem === 1) {
         processed.push({ value: base, squareRoot: null });

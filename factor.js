@@ -12,7 +12,7 @@ function getPerfectPower(num) {
   const maxExp = Math.floor(Math.log2(num));
   for (let exp = maxExp; exp >= 2; exp--) {
     const base = Math.round(Math.pow(num, 1 / exp));
-    if (base >= 2 && base <= 35 && Math.pow(base, exp) === num) {
+    if (base >= 5 && base <= 35 && Math.pow(base, exp) === num) {
       return Array(exp).fill(base);
     }
   }
